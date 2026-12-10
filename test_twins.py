@@ -17,5 +17,9 @@ class CompareTests(unittest.TestCase):
             report = json.loads(subprocess.check_output(command))
             self.assertEqual((report["games"], report["empty"]), (4, 1))
             self.assertEqual([[r["white"] for r in group] for group in report["groups"]], [["Анна", "Anna"]])
+            self.assertEqual([r["annotations"] for r in report["groups"][0]], [
+                {"comments": 0, "variations": 0, "symbols": 0},
+                {"comments": 1, "variations": 1, "symbols": 0},
+            ])
             b.write_text('[White "Bad"]\n\n1. e5 *\n', encoding="utf-8")
             self.assertEqual(subprocess.run(command, capture_output=True).returncode, 2)

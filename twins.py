@@ -8,6 +8,18 @@ from pathlib import Path
 import chess.pgn
 
 
+def annotations(game):
+    comments = variations = symbols = 0
+    pending = [game]
+    while pending:
+        node = pending.pop()
+        comments += bool(node.comment) + bool(node.starting_comment)
+        variations += max(0, len(node.variations) - 1)
+        symbols += len(node.nags)
+        pending.extend(node.variations)
+    return {"comments": comments, "variations": variations, "symbols": symbols}
+
+
 def inspect(files):
     groups = {}
     total = 0
@@ -31,6 +43,7 @@ def inspect(files):
                 record = {
                     "file": str(path), "game": number, "white": game.headers["White"],
                     "black": game.headers["Black"], "result": game.headers["Result"],
+                    "annotations": annotations(game),
                 }
                 groups.setdefault(key, []).append(record)
     return {"games": total, "empty": empty, "groups": [g for g in groups.values() if len(g) > 1]}
